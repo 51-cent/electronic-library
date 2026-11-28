@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     refresh_token_days: int = Field(default=7, ge=1, le=30)
     auth_cookie_secure: bool = False
     auth_allowed_origins: list[str]
+    media_root: Path = PROJECT_ROOT / 'media'
+    pdf_max_bytes: int = Field(default=20 * 1024 * 1024, ge=8)
 
     @field_validator('auth_allowed_origins')
     @classmethod

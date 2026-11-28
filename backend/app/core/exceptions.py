@@ -22,3 +22,15 @@ class AuthenticationError(ApplicationError):
 
 class ForbiddenError(ApplicationError):
     status_code = 403
+
+
+class BadRequestError(ApplicationError):
+    status_code = 400
+
+
+class PayloadTooLargeError(ApplicationError):
+    status_code = 413
+
+
+class UnsupportedMediaTypeError(ApplicationError):
+    status_code = 415

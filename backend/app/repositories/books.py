@@ -4,6 +4,7 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.sql.elements import ColumnElement
 
+from app.enum.book import Status
 from app.models import Author, Book, Category, Review
 from app.schemas.book import BookCreate, BookQuery
 
@@ -82,6 +83,13 @@ class BookRepository:
             query = query.with_for_update(read=True)
 
         return self.db.scalar(query) is not None
+
+    def get_readable_content_key(self, book_id: int) -> str | None:
+        query = select(Book.content_path).where(
+            Book.id == book_id, Book.deleted_at.is_(None), Book.status == Status.active,
+        ).with_for_update(read=True)
+
+        return self.db.scalar(query)
 
     def add(self, data: BookCreate, authors: list[Author], categories: list[Category]) -> Book:
         values = data.model_dump(exclude={'author_ids', 'category_ids'})

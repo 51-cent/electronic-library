@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.routes.auth import router as auth_router
 from app.api.routes.authors import router as authors_router
+from app.api.routes.book_content import router as book_content_router
 from app.api.routes.books import router as books_router
 from app.api.routes.health import router as health_router
 from app.api.routes.library import router as library_router
@@ -17,4 +18,5 @@ api_router.include_router(library_router)
 api_router.include_router(categories_router)
 api_router.include_router(authors_router)
 api_router.include_router(books_router)
+api_router.include_router(book_content_router)
 api_router.include_router(reviews_router)
