@@ -75,6 +75,14 @@ class BookRepository:
     def get_by_isbn(self, isbn: str) -> Book | None:
         return self.db.scalar(select(Book).where(Book.isbn == isbn))
 
+    def exists_in_catalog(self, book_id: int, *, for_share: bool = False) -> bool:
+        query = select(Book.id).where(Book.id == book_id, Book.deleted_at.is_(None))
+
+        if for_share:
+            query = query.with_for_update(read=True)
+
+        return self.db.scalar(query) is not None
+
     def add(self, data: BookCreate, authors: list[Author], categories: list[Category]) -> Book:
         values = data.model_dump(exclude={'author_ids', 'category_ids'})
         book = Book(**values, authors=authors, categories=categories)
