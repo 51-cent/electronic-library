@@ -18,11 +18,14 @@ services:
       REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_ALLOWED_ORIGINS: ${AUTH_ALLOWED_ORIGINS:? AUTH_ALLOWED_ORIGINS}
+      MEDIA_ROOT: /app/media
+      PDF_MAX_BYTES: ${PDF_MAX_BYTES:-20971520}
       WATCHFILES_FORCE_POLLING: "true"
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/workspace/backend
+      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -119,5 +122,6 @@ services:
 
 volumes:
   db_data:
+  media:
   frontend_node_modules:
   frontend_npm_cache:
