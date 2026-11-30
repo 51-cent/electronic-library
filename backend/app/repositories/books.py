@@ -44,6 +44,14 @@ class BookRepository:
 
         query = query.limit(filters.page_size).offset((filters.page - 1) * filters.page_size)
 
+        return self._read_with_ratings(query)
+
+    def list_active_with_ratings(self) -> list[BookWithRating]:
+        query = self._select_with_ratings().where(Book.deleted_at.is_(None), Book.status == Status.active)
+
+        return self._read_with_ratings(query)
+
+    def _read_with_ratings(self, query: Select) -> list[BookWithRating]:
         return [
             BookWithRating(book, float(average) if average is not None else None, int(count))
             for book, average, count in self.db.execute(query).all()

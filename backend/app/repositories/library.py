@@ -2,6 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.sql.elements import ColumnElement
 
+from app.enum.book import ReadingStatus
 from app.models import Book, UserBook
 from app.schemas.user_book import LibraryQuery
 
@@ -26,6 +27,11 @@ class LibraryRepository:
         query = select(func.count()).select_from(UserBook).where(*self._conditions(user_id, filters))
 
         return self.db.execute(query).scalar_one()
+
+    def get_reading_statuses(self, user_id: int) -> dict[int, ReadingStatus]:
+        query = select(UserBook.book_id, UserBook.reading_status).where(UserBook.user_id == user_id)
+
+        return {book_id: status for book_id, status in self.db.execute(query)}
 
     def get_entry(self, user_id: int, book_id: int) -> UserBook | None:
         query = select(UserBook).where(
