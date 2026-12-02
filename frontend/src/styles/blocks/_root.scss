@@ -1,0 +1,74 @@
+:root {
+    --accent: #254e42;
+    --main-color: #26352f;
+    --color-background: #f6f5ef;
+    --color-surface: #fffef9;
+    --color-text-secondary: #626e66;
+    --color-text-muted: #7c847b;
+    --color-border: #dddcd3;
+    --color-eyebrow: #627769;
+    --color-focus: #a87c35;
+    --color-success: #408b67;
+    --color-warning: #bf9855;
+    --color-error: #bc7150;
+    --color-tag: #eef0e5;
+    --color-hero: #e9e9dc;
+    --color-cover-stage: #ece9dd;
+    --color-cover-sage: #385747;
+    --color-cover-clay: #944e3b;
+    --color-cover-ink: #374b57;
+    --color-cover-ochre: #85652f;
+    --color-cover-type: #faf0d9;
+    --color-cover-rule: #e1bf82;
+    --shadow-book: 5px 10px 18px #24251538;
+    --color-rating: #94631e;
+
+    --font-body: "Segoe UI", system-ui, sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-size-caption: 12px;
+    --font-size-small: 13px;
+    --font-size-body: 14px;
+    --font-size-intro: 17px;
+    --font-size-status: 23px;
+    --font-size-hero: clamp(36px, 4.2vw, 58px);
+    --font-size-section: clamp(25px, 3vw, 33px);
+    --font-size-book: 21px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-7: 28px;
+    --space-8: 32px;
+    --space-9: 36px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-14: 56px;
+    --space-16: 64px;
+    --space-22: 88px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --control-height: 44px;
+    --motion-enabled: 1;
+    --page-width: 1200px;
+    --page-min-width: 320px;
+    --cover-width: 108px;
+    --detail-cover-width: 226px;
+    --book-description-width: 68ch;
+    --intro-width: 430px;
+    --card-mobile-width: 480px;
+    --auth-page-width: 860px;
+    --profile-page-width: 940px;
+    --library-page-width: 940px;
+    --library-cover-width: 84px;
+    --library-status-width: 168px;
+    --header-height: 76px;
+    --header-mobile-height: 68px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion-enabled: 0;
+    }
+}

@@ -1,0 +1,199 @@
+@use '../mixins';
+
+.catalog-page {
+    display: grid;
+    gap: var(--space-9);
+}
+
+.catalog-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-hero);
+    overflow: hidden;
+
+    &__content {
+        display: grid;
+        align-content: center;
+        gap: var(--space-8);
+        padding: var(--space-12);
+    }
+
+    &__title.ant-typography {
+        margin: 0;
+        color: var(--accent);
+        font-family: var(--font-display);
+        font-size: var(--font-size-hero);
+        font-weight: 400;
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+    }
+
+    &__search {
+        display: flex;
+        align-items: start;
+        gap: var(--space-2);
+    }
+
+    &__field.ant-form-item {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+    }
+
+    &__image {
+        min-height: 232px;
+        background: var(--color-cover-stage) url('../../assets/catalog-hero.jpg') center 55% / cover no-repeat;
+    }
+}
+
+.catalog-filters {
+    display: grid;
+    gap: var(--space-6);
+
+    &__panel {
+        display: grid;
+        gap: var(--space-3);
+        padding: var(--space-4) var(--space-6) var(--space-3);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface);
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+        gap: var(--space-4);
+        align-items: end;
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    &__panel .ant-form-item {
+        margin-bottom: 0;
+        min-width: 0;
+    }
+
+    &__advanced.ant-collapse {
+        border-radius: 0;
+        border-top: 1px solid var(--color-border);
+
+        .ant-collapse-header,
+        .ant-collapse-body {
+            padding-inline: 0;
+        }
+    }
+
+    &__dates {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+        align-items: start;
+
+        .ant-input-number,
+        .ant-input {
+            width: 100%;
+        }
+    }
+}
+
+.catalog-results {
+    display: grid;
+    gap: var(--space-6);
+
+    &__toolbar,
+    &__summary,
+    &__controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+    }
+
+    &__toolbar {
+        justify-content: space-between;
+    }
+
+    &__title.ant-typography {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--font-size-section);
+    }
+
+    &__sort.ant-select {
+        min-width: 218px;
+    }
+
+    &__size.ant-select {
+        min-width: 87px;
+    }
+
+    &__pagination {
+        margin-top: var(--space-2);
+    }
+}
+
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+}
+
+@include mixins.mobile {
+    .catalog-hero__content {
+        padding: var(--space-6);
+    }
+
+    .catalog-hero__image {
+        min-height: 185px;
+    }
+
+    .catalog-grid,
+    .catalog-filters__row,
+    .catalog-filters__dates {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catalog-filters__actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 540px) {
+    .catalog-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .catalog-hero__content {
+        gap: var(--space-4);
+    }
+
+    .catalog-hero__image {
+        min-height: 140px;
+    }
+
+    .catalog-grid,
+    .catalog-filters__dates {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .catalog-filters__panel {
+        padding-inline: var(--space-4);
+    }
+
+    .catalog-results__controls {
+        width: 100%;
+    }
+
+    .catalog-results__sort.ant-select {
+        flex: 1;
+        min-width: 0;
+    }
+}

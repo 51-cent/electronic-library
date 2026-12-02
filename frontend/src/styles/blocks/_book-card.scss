@@ -1,0 +1,76 @@
+.book-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    &__link {
+        display: block;
+        min-width: 0;
+        border-radius: var(--radius-lg);
+        color: inherit;
+        text-decoration: none;
+    }
+
+    &__visual {
+        display: grid;
+        place-items: center;
+        padding: var(--space-4);
+        background: var(--color-cover-stage);
+        background-image: radial-gradient(ellipse at 50% 22%, var(--color-surface), transparent 78%);
+    }
+
+    &__body.ant-card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-4);
+    }
+
+    &__title.ant-typography {
+        margin: 0 0 var(--space-1);
+        font-family: var(--font-display);
+        font-size: var(--font-size-book);
+        font-weight: 400;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    &__authors,
+    &__categories {
+        overflow-wrap: anywhere;
+    }
+
+    &__categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+
+        .ant-tag {
+            max-width: 100%;
+            margin: 0;
+            white-space: normal;
+            background: var(--color-tag);
+            color: var(--accent);
+        }
+    }
+
+    &__rating {
+        margin-top: auto;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border);
+        font-size: var(--font-size-small);
+    }
+}
+
+.book-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    &__star {
+        color: var(--color-rating);
+    }
+}

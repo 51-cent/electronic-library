@@ -1,0 +1,123 @@
+@use '../mixins';
+
+.book-page {
+    display: grid;
+    gap: var(--space-6);
+
+    &__back {
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        gap: var(--space-2);
+        color: var(--accent);
+        text-underline-offset: var(--space-1);
+    }
+}
+
+.book-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-8);
+
+    &__visual {
+        display: grid;
+        place-items: center;
+        padding: var(--space-8);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background: var(--color-cover-stage);
+        background-image: radial-gradient(ellipse at 50% 22%, var(--color-surface), transparent 78%);
+
+        .book-cover {
+            width: min(100%, var(--detail-cover-width));
+        }
+
+        .book-cover__title {
+            max-width: 80%;
+            font-size: var(--font-size-book);
+        }
+    }
+
+    &__body {
+        display: grid;
+        gap: var(--space-6);
+        padding: var(--space-8);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface);
+        overflow-wrap: anywhere;
+    }
+
+    &__heading {
+        display: grid;
+        gap: var(--space-3);
+    }
+
+    &__title.ant-typography,
+    &__subtitle.ant-typography {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 400;
+    }
+
+    &__title.ant-typography {
+        font-size: var(--font-size-hero);
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+    }
+
+    &__subtitle.ant-typography {
+        margin-bottom: var(--space-3);
+        font-size: var(--font-size-section);
+    }
+
+    &__authors,
+    &__categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-3);
+
+        a {
+            color: var(--accent);
+            text-underline-offset: var(--space-1);
+        }
+    }
+
+    &__categories .ant-tag {
+        margin: 0;
+        white-space: normal;
+        background: var(--color-tag);
+        color: var(--accent);
+    }
+
+    &__description.ant-typography {
+        max-width: var(--book-description-width);
+        margin: 0;
+        color: var(--main-color);
+        font-size: var(--font-size-intro);
+        line-height: 1.75;
+        white-space: pre-wrap;
+    }
+
+    &__metadata {
+        padding-top: var(--space-6);
+        border-top: 1px solid var(--color-border);
+    }
+}
+
+@include mixins.mobile {
+    .book-detail {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+    }
+
+    .book-detail__visual,
+    .book-detail__body {
+        padding: var(--space-6);
+    }
+
+    .book-detail__visual .book-cover {
+        width: calc(var(--detail-cover-width) * 0.65);
+    }
+}

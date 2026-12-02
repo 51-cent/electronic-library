@@ -1,0 +1,55 @@
+@use '../mixins';
+
+.profile-page {
+    display: grid;
+    gap: var(--space-6);
+    max-width: var(--profile-page-width);
+    margin-inline: auto;
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+    }
+
+    &__title.ant-typography,
+    &__subtitle.ant-typography {
+        margin: 0;
+        color: var(--accent);
+        font-family: var(--font-display);
+        font-weight: 400;
+    }
+
+    &__title.ant-typography {
+        font-size: var(--font-size-hero);
+    }
+
+    &__subtitle.ant-typography {
+        font-size: var(--font-size-status);
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: var(--space-6);
+        align-items: start;
+        overflow-wrap: anywhere;
+    }
+
+    &__password {
+        display: grid;
+        gap: var(--space-4);
+    }
+
+    &__details.ant-descriptions .ant-descriptions-item-label {
+        color: var(--color-text-secondary);
+    }
+}
+
+@include mixins.mobile {
+    .profile-page__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
