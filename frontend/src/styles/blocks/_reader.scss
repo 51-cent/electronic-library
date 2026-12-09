@@ -1,0 +1,42 @@
+.reader-page {
+    display: grid;
+    gap: var(--space-4);
+
+    &__back {
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        gap: var(--space-2);
+        color: var(--accent);
+        text-underline-offset: var(--space-1);
+    }
+
+    &__title.ant-typography {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: var(--font-size-section);
+        font-weight: 400;
+        overflow-wrap: anywhere;
+    }
+
+    &__loading,
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    &__loading {
+        padding-block: var(--space-6);
+    }
+
+    &__preview {
+        display: block;
+        width: 100%;
+        height: max(55dvh, calc(100dvh - var(--header-height) - var(--space-22)));
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: var(--color-surface);
+    }
+}

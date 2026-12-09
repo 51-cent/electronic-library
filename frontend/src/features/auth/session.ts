@@ -1,7 +1,7 @@
 import { ApiError } from '../../api/client'
 import {
-    loginAccount, logoutAccount, readCsrfCookie, readProfile, refreshTokens, requestWithToken, updatePassword,
-} from './api'
+    loginAccount, logoutAccount, readCsrfCookie, readProfile, refreshTokens, requestPdfWithToken, requestWithToken, updatePassword,
+} from './api';
 import type { LoginInput, PasswordChangeInput, UserProfile } from './api'
 
 interface Notice {
@@ -103,16 +103,29 @@ export class AuthSession {
         }))
     }
 
-    async requestAuthenticated<T>(userId: number, path: string, options: RequestInit = {}): Promise<T> {
-        if (this.state.status !== 'authenticated' || this.state.user.id !== userId) throw sessionRequired()
+    requestAuthenticated<T>(userId: number, path: string, options: RequestInit = {}): Promise<T> {
+        return this.requestForUser(userId, options.signal, (token) => requestWithToken<T>(path, token, options));
+    }
 
-        const generation = this.generation
+    requestAuthenticatedPdf(userId: number, path: string, signal: AbortSignal): Promise<Blob> {
+        return this.requestForUser(userId, signal, (token) => requestPdfWithToken(path, token, { signal }));
+    }
+
+    private async requestForUser<T>(
+        userId: number,
+        signal: AbortSignal | null | undefined,
+        send: (token: string) => Promise<T>,
+    ): Promise<T> {
+        if (this.state.status !== 'authenticated' || this.state.user.id !== userId) throw sessionRequired();
+
+        const generation = this.generation;
         return this.requestWithRefresh(async (token) => {
-            options.signal?.throwIfAborted()
-            const data = await requestWithToken<T>(path, token, options)
-            this.checkGeneration(generation)
-            return data
-        })
+            signal?.throwIfAborted();
+            const data = await send(token);
+            signal?.throwIfAborted();
+            this.checkGeneration(generation);
+            return data;
+        });
     }
 
     private async requestWithRefresh<T>(send: (accessToken: string) => Promise<T>): Promise<T> {

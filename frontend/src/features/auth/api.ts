@@ -1,4 +1,4 @@
-import { request } from '../../api/client'
+import { request, requestPdf } from '../../api/client';
 
 export interface LoginInput {
     username: string
@@ -83,10 +83,18 @@ export function logoutAccount(csrf: string | undefined) {
     return request<void>('/auth/logout', csrfPost(csrf))
 }
 
+function withAccessToken(accessToken: string, options: RequestInit): RequestInit {
+    const headers = new Headers(options.headers);
+    headers.set('Authorization', `Bearer ${accessToken}`);
+    return { ...options, headers };
+}
+
 export function requestWithToken<T>(path: string, accessToken: string, options: RequestInit = {}) {
-    const headers = new Headers(options.headers)
-    headers.set('Authorization', `Bearer ${accessToken}`)
-    return request<T>(path, { ...options, headers })
+    return request<T>(path, withAccessToken(accessToken, options));
+}
+
+export function requestPdfWithToken(path: string, accessToken: string, options: RequestInit) {
+    return requestPdf(path, withAccessToken(accessToken, options));
 }
 
 export function readProfile(accessToken: string) {

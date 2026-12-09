@@ -104,6 +104,19 @@
         padding-top: var(--space-6);
         border-top: 1px solid var(--color-border);
     }
+
+    &__reader-link {
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        min-height: var(--control-height);
+        padding-inline: var(--space-4);
+        border-radius: var(--radius-md);
+        color: var(--color-surface);
+        background: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+    }
 }
 
 @include mixins.mobile {

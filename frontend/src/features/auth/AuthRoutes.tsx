@@ -26,9 +26,9 @@ export function GuestRoutes() {
     const { state } = useAuth()
     const { state: navigationState } = useLocation()
     const { returnTo } = navigationState ?? {}
-    const destination = typeof returnTo === 'string' && /^\/(?:library|books\/[0-9]+)\/?(?:[?#]|$)/.test(returnTo)
+    const destination = typeof returnTo === 'string' && /^\/(?:library|(?:books|reader)\/[0-9]+)\/?(?:[?#]|$)/.test(returnTo)
         ? returnTo
-        : '/profile'
+        : '/profile';
 
     if (state.status === 'restoring') return <RestoringSession />
     if (state.status === 'authenticated') return <Navigate to={destination} replace />

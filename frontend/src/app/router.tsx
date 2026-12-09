@@ -8,6 +8,7 @@ import { RegisterPage } from '../pages/auth/RegisterPage'
 import { BookPage } from '../pages/catalog/BookPage'
 import { CatalogPage } from '../pages/catalog/CatalogPage'
 import { LibraryPage } from '../pages/library/LibraryPage'
+import { ReaderPage } from '../pages/reader/ReaderPage';
 
 export const router = createBrowserRouter([
     {
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
                 children: [
                     { path: 'profile', element: <ProfilePage /> },
                     { path: 'library', element: <LibraryPage /> },
+                    { path: 'reader/:id', element: <ReaderPage /> },
                 ],
             },
             { path: '*', element: <NotFoundPage /> },

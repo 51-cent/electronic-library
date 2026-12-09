@@ -9,11 +9,14 @@ import { bookDetailsKey, getBook } from '../../features/catalog/api';
 import type { Book } from '../../features/catalog/api'
 import { filterParams, positiveInteger } from '../../features/catalog/searchParams'
 import { LibraryBookActions } from '../../features/library/LibraryBookActions'
+import { PdfUpload } from '../../features/reader/PdfUpload';
 import { BookReviews } from '../../features/reviews/BookReviews';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeZone: 'UTC' })
 
 function BookDetails({ book }: { book: Book }) {
+    const { state } = useLocation();
+
     return (
         <article className="book-detail">
             <div className="book-detail__visual">
@@ -44,6 +47,11 @@ function BookDetails({ book }: { book: Book }) {
                     </div>
                     <BookRating book={book} />
                 </div>
+                {book.has_content && (
+                    <Link className="book-detail__reader-link" to={`/reader/${book.id}`} state={state}>
+                        Читать PDF
+                    </Link>
+                )}
                 <LibraryBookActions book={book} />
                 <section aria-labelledby="book-description-heading">
                     <Typography.Title level={2} id="book-description-heading" className="book-detail__subtitle">
@@ -65,6 +73,7 @@ function BookDetails({ book }: { book: Book }) {
                         { key: 'content', label: 'Текст', children: book.has_content ? 'PDF в библиотеке' : 'Недоступен' },
                     ]}
                 />
+                <PdfUpload key={book.id} book={book} />
                 <BookReviews bookId={book.id} />
             </div>
         </article>
