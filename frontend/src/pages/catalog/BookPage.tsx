@@ -91,15 +91,18 @@ export function BookPage() {
         queryFn: bookId === undefined ? skipToken : ({ signal }) => getBook(bookId, signal),
     })
     const isMissing = bookId === undefined || (book.error instanceof ApiError && book.error.status === 404)
-    const backLink = librarySearch === undefined
-        ? { pathname: '/books', search: catalogSearch }
-        : { pathname: '/library', search: librarySearch }
+    const previousList = librarySearch === undefined
+        ? { to: { pathname: '/books', search: catalogSearch }, label: 'К каталогу' }
+        : { to: { pathname: '/library', search: librarySearch }, label: 'К моим книгам' };
+    const backLink = state?.fromRecommendations === true
+        ? { to: '/recommendations', label: 'К рекомендациям' }
+        : previousList;
 
     return (
         <div className="book-page">
-            <Link className="book-page__back" to={backLink}>
+            <Link className="book-page__back" to={backLink.to}>
                 <span aria-hidden="true">←</span>
-                {librarySearch === undefined ? 'К каталогу' : 'К моим книгам'}
+                {backLink.label}
             </Link>
             {isMissing && (
                 <Result

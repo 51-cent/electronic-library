@@ -9,7 +9,7 @@ const ratingNouns: Partial<Record<Intl.LDMLPluralRule, string>> = {
     many: 'оценок',
 }
 
-export function BookRating({ book }: { book: Book }) {
+export function BookRating({ book }: { book: Pick<Book, 'average_rating' | 'ratings_count'> }) {
     const { average_rating: average, ratings_count: count } = book
 
     if (average === null) {

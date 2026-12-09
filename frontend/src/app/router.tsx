@@ -9,6 +9,7 @@ import { BookPage } from '../pages/catalog/BookPage'
 import { CatalogPage } from '../pages/catalog/CatalogPage'
 import { LibraryPage } from '../pages/library/LibraryPage'
 import { ReaderPage } from '../pages/reader/ReaderPage';
+import { RecommendationsPage } from '../pages/recommendations/RecommendationsPage';
 
 export const router = createBrowserRouter([
     {
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
                 children: [
                     { path: 'profile', element: <ProfilePage /> },
                     { path: 'library', element: <LibraryPage /> },
+                    { path: 'recommendations', element: <RecommendationsPage /> },
                     { path: 'reader/:id', element: <ReaderPage /> },
                 ],
             },

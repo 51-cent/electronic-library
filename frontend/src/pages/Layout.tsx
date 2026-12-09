@@ -19,6 +19,7 @@ export function Layout() {
                     {state.status === 'authenticated' && (
                         <>
                             <NavLink to="/library" className="site-header__link">Мои книги</NavLink>
+                            <NavLink to="/recommendations" className="site-header__link">Рекомендации</NavLink>
                             <NavLink to="/profile" className="site-header__link">Профиль</NavLink>
                         </>
                     )}

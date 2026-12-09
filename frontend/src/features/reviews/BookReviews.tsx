@@ -10,6 +10,7 @@ import { authErrorMessage } from '../auth/session';
 import type { AuthSession } from '../auth/session';
 import { bookDetailsKey, bookListsKey } from '../catalog/api';
 import { positiveInteger } from '../catalog/searchParams';
+import { recommendationsQueryKey } from '../recommendations/api';
 import { ReviewEditor } from './ReviewEditor';
 import { ReviewItem } from './ReviewItem';
 import { findOwnReview, getReviews, ownReviewKey, reviewsKey, saveReview } from './api';
@@ -65,9 +66,13 @@ function ReviewsSection({ bookId, session, user, showSignIn }: ReviewsSectionPro
         },
         onSettled: async () => {
             const keys = [listKey, bookDetailsKey(bookId), bookListsKey];
+            const state = session.getSnapshot();
             await Promise.all([
                 ...keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
                 personalKey && queryClient.invalidateQueries({ queryKey: personalKey }),
+                state.status === 'authenticated' && queryClient.invalidateQueries({
+                    queryKey: recommendationsQueryKey(state.user.id),
+                }),
             ]);
         },
     });

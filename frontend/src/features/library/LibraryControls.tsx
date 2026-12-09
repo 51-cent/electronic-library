@@ -3,6 +3,7 @@ import { Alert, Button, Select, Tag } from 'antd'
 import { authErrorMessage } from '../auth/session'
 import type { AuthSession } from '../auth/session'
 import type { BookSummary } from '../catalog/api'
+import { recommendationsQueryKey } from '../recommendations/api';
 import { libraryQueryKey, setFavorite, setReadingStatus } from './api'
 import { readingStatusLabels, readingStatusOptions } from './model'
 import type { LibraryEntry, ReadingStatus } from './model'
@@ -31,10 +32,15 @@ export function LibraryControls({ session, userId, book, entry }: LibraryControl
                 ? setFavorite(session, userId, book.id, next.value)
                 : setReadingStatus(session, userId, book.id, next.value)
         ),
-        onSettled: async () => {
-            const state = session.getSnapshot()
+        onSettled: async (_data, _error, command) => {
+            const state = session.getSnapshot();
             if (state.status === 'authenticated' && state.user.id === userId) {
-                await queryClient.invalidateQueries({ queryKey })
+                await Promise.all([
+                    queryClient.invalidateQueries({ queryKey }),
+                    command.type === 'status' && queryClient.invalidateQueries({
+                        queryKey: recommendationsQueryKey(userId),
+                    }),
+                ]);
             }
         },
     })
