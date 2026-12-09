@@ -1,0 +1,82 @@
+.book-reviews {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-3);
+    }
+
+    &__title.ant-typography {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: var(--font-size-section);
+        font-weight: 400;
+    }
+
+    &__login {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: var(--space-1);
+    }
+
+    &__list {
+        display: grid;
+        gap: var(--space-3);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+}
+
+.review-item {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: start;
+        gap: var(--space-2);
+    }
+
+    &__author {
+        display: grid;
+        gap: var(--space-1);
+    }
+
+    &__rating,
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    &__text.ant-typography {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    &__edit.ant-btn:not(:disabled) {
+        color: var(--accent);
+    }
+}
+
+.review-editor .ant-alert {
+    margin-bottom: var(--space-4);
+}

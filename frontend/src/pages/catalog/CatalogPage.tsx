@@ -4,7 +4,7 @@ import { Navigate, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../../features/catalog/BookCard'
 import { RequestError } from '../../components/RequestError'
 import { CatalogFilters } from '../../features/catalog/CatalogFilters'
-import { getBooks } from '../../features/catalog/api'
+import { bookListsKey, getBooks } from '../../features/catalog/api';
 import {
     booksQuery, catalogParams, filterParams, PAGE_SIZES, parseCatalogSearch, SORT_OPTIONS,
 } from '../../features/catalog/searchParams'
@@ -27,7 +27,7 @@ export function CatalogPage() {
     const search = parseCatalogSearch(params)
     const query = booksQuery(search)
     const books = useQuery({
-        queryKey: ['books', 'list', query],
+        queryKey: [...bookListsKey, query],
         queryFn: ({ signal }) => getBooks(query, signal),
     })
     const pageSizes = PAGE_SIZES.includes(search.pageSize)

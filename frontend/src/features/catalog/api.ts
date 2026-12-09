@@ -41,6 +41,9 @@ export interface Book extends BookSummary {
     deleted_at: string | null
 }
 
+export const bookDetailsKey = (bookId: number | undefined) => ['books', 'detail', bookId] as const;
+export const bookListsKey = ['books', 'list'] as const;
+
 export function getBooks(query: string, signal?: AbortSignal) {
     return request<Page<Book>>(`/books?${query}`, { signal })
 }

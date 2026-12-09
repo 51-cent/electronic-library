@@ -5,10 +5,11 @@ import { ApiError } from '../../api/client'
 import { RequestError } from '../../components/RequestError'
 import { BookCover } from '../../features/catalog/BookCover'
 import { BookRating } from '../../features/catalog/BookRating'
-import { getBook } from '../../features/catalog/api'
+import { bookDetailsKey, getBook } from '../../features/catalog/api';
 import type { Book } from '../../features/catalog/api'
 import { filterParams, positiveInteger } from '../../features/catalog/searchParams'
 import { LibraryBookActions } from '../../features/library/LibraryBookActions'
+import { BookReviews } from '../../features/reviews/BookReviews';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeZone: 'UTC' })
 
@@ -64,6 +65,7 @@ function BookDetails({ book }: { book: Book }) {
                         { key: 'content', label: 'Текст', children: book.has_content ? 'PDF в библиотеке' : 'Недоступен' },
                     ]}
                 />
+                <BookReviews bookId={book.id} />
             </div>
         </article>
     )
@@ -76,7 +78,7 @@ export function BookPage() {
     const catalogSearch = typeof state?.catalogSearch === 'string' ? state.catalogSearch : ''
     const librarySearch = typeof state?.librarySearch === 'string' ? state.librarySearch : undefined
     const book = useQuery({
-        queryKey: ['books', 'detail', bookId],
+        queryKey: bookDetailsKey(bookId),
         queryFn: bookId === undefined ? skipToken : ({ signal }) => getBook(bookId, signal),
     })
     const isMissing = bookId === undefined || (book.error instanceof ApiError && book.error.status === 404)
