@@ -1,18 +1,38 @@
 from datetime import UTC, datetime
 from typing import Annotated, ClassVar, Generic, Self, TypeVar
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    Strict,
+    StringConstraints,
+    model_validator,
+)
 
-PositiveId = Annotated[int, Field(gt=0)]
+from app.db.types import MAX_RESOURCE_ID
+
+PositiveId = Annotated[int, Field(ge=1, le=MAX_RESOURCE_ID)]
 Year = Annotated[int, Field(ge=1, le=9999)]
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+InputYear = Annotated[Year, Strict()]
+Name = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+]
+
+MAX_PAGE = MAX_RESOURCE_ID
+PageNumber = Annotated[int, Field(ge=1, le=MAX_PAGE)]
+PageSize = Annotated[int, Field(ge=1, le=100)]
 
 
 def normalize_utc(value: datetime) -> datetime:
     try:
         return value.astimezone(UTC)
     except OverflowError:
-        raise ValueError('Дата после преобразования в UTC выходит за допустимый диапазон.') from None
+        raise ValueError(
+            'Дата после преобразования в UTC выходит за допустимый диапазон.'
+        ) from None
 
 
 UtcDatetime = Annotated[AwareDatetime, AfterValidator(normalize_utc)]
@@ -44,13 +64,13 @@ Item = TypeVar('Item')
 class Page(ReadSchema, Generic[Item]):
     items: list[Item]
     total: int = Field(ge=0)
-    page: int = Field(ge=1)
-    page_size: int = Field(ge=1, le=100)
+    page: PageNumber
+    page_size: PageSize
 
 
 class PageInput(InputSchema):
-    page: int = Field(default=1, ge=1)
-    page_size: int = Field(default=20, ge=1, le=100)
+    page: PageNumber = 1
+    page_size: PageSize = 20
 
 
 class ErrorDetail(ReadSchema):

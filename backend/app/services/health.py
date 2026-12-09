@@ -1,11 +1,11 @@
 """Сервис проверки готовности приложения"""
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.health import ping_database
 from app.schemas.health import HealthResponse
 
 
-def check_health(db: Session) -> HealthResponse:
-    ping_database(db)
+async def check_health(db: AsyncSession) -> HealthResponse:
+    await ping_database(db)
     return HealthResponse()

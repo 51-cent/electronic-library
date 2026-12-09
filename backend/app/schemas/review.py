@@ -2,12 +2,19 @@ from typing import Annotated
 
 from pydantic import Field, StringConstraints
 
-from app.schemas.common import InputSchema, PositiveId, ReadSchema, UpdateSchema, UtcDatetime
+from app.schemas.common import (
+    InputSchema,
+    PositiveId,
+    ReadSchema,
+    UpdateSchema,
+    UtcDatetime,
+)
 from app.schemas.user import UserSummary
 
-
 Rating = Annotated[int, Field(strict=True, ge=1, le=5)]
-ReviewText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)]
+ReviewText = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=5000)
+]
 
 
 class ReviewCreate(InputSchema):

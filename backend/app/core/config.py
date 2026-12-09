@@ -44,24 +44,49 @@ class Settings(BaseSettings):
             parts = urlsplit(origin)
 
             if (
-                parts.scheme not in ('http', 'https') or not parts.hostname or parts.username is not None
-                or parts.password is not None or parts.path or parts.query or parts.fragment
+                parts.scheme not in ('http', 'https')
+                or not parts.hostname
+                or parts.username is not None
+                or parts.password is not None
+                or parts.path
+                or parts.query
+                or parts.fragment
             ):
-                raise ValueError('Origin должен содержать только схему, хост и необязательный порт.')
+                raise ValueError(
+                    'Origin должен содержать только схему, хост '
+                    'и необязательный порт.'
+                )
 
-            host = f'[{parts.hostname.lower()}]' if ':' in parts.hostname else parts.hostname.lower()
+            host = (
+                f'[{parts.hostname.lower()}]'
+                if ':' in parts.hostname
+                else parts.hostname.lower()
+            )
             port = parts.port
             default_port = 443 if parts.scheme == 'https' else 80
 
-            result.append(f'{parts.scheme}://{host}' + (f':{port}' if port is not None and port != default_port else ''))
+            result.append(
+                f'{parts.scheme}://{host}'
+                + (
+                    f':{port}'
+                    if port is not None and port != default_port
+                    else ''
+                )
+            )
 
         return list(dict.fromkeys(result))
 
     @model_validator(mode='after')
     def validate_production_auth(self) -> 'Settings':
         if self.app_env == 'production':
-            if not self.auth_cookie_secure or any(not origin.startswith('https://') for origin in self.auth_allowed_origins):
-                raise ValueError('В production нужны Secure cookies и разрешённые Origin с HTTPS.')
+            if not self.auth_cookie_secure or any(
+                not origin.startswith('https://')
+                for origin in self.auth_allowed_origins
+            ):
+                raise ValueError(
+                    'В production нужны Secure cookies '
+                    'и разрешённые Origin с HTTPS.'
+                )
 
         return self
 
@@ -76,6 +101,10 @@ class Settings(BaseSettings):
             database=self.mysql_database,
             query={"charset": "utf8mb4"},
         )
+
+    @property
+    def async_database_url(self) -> URL:
+        return self.database_url.set(drivername="mysql+aiomysql")
 
 
 @lru_cache

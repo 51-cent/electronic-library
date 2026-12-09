@@ -23,7 +23,10 @@ class PasswordChange(InputSchema):
 
     @model_validator(mode='after')
     def require_new_password(self) -> Self:
-        if self.old_password.get_secret_value() == self.new_password.get_secret_value():
+        if (
+            self.old_password.get_secret_value()
+            == self.new_password.get_secret_value()
+        ):
             raise ValueError('Новый пароль должен отличаться от старого.')
 
         return self

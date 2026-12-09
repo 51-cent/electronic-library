@@ -1,7 +1,7 @@
 from app.db.base import Base
 from app.models.associations import book_authors, book_categories
-from app.models.author import Author
 from app.models.auth_session import AuthSession
+from app.models.author import Author
 from app.models.book import Book
 from app.models.category import Category
 from app.models.review import Review

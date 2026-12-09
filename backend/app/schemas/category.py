@@ -1,4 +1,10 @@
-from app.schemas.common import InputSchema, Name, PositiveId, ReadSchema, UpdateSchema
+from app.schemas.common import (
+    InputSchema,
+    Name,
+    PositiveId,
+    ReadSchema,
+    UpdateSchema,
+)
 
 
 class CategoryCreate(InputSchema):

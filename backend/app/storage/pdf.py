@@ -1,13 +1,17 @@
 import logging
 import os
-from pathlib import Path
 import re
+from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryFile
 from typing import BinaryIO
 from uuid import uuid4
 
-from app.core.exceptions import ApplicationError, PayloadTooLargeError, UnsupportedMediaTypeError
+from app.core.exceptions import (
+    ApplicationError,
+    PayloadTooLargeError,
+    UnsupportedMediaTypeError,
+)
 
 PDF_CHUNK_SIZE = 64 * 1024
 PDF_HEADER = re.compile(rb'%PDF-(?:1\.[0-7]|2\.0)')
@@ -26,14 +30,15 @@ class PdfStorage:
         try:
             if PDF_HEADER.fullmatch(source.read(8)) is None:
                 raise UnsupportedMediaTypeError(
-                    'invalid_pdf_signature',
-                    'Ожидается файл с заголовком PDF.'
+                    'invalid_pdf_signature', 'Ожидается файл с заголовком PDF.'
                 )
 
             source.seek(0)
 
             self.root.mkdir(parents=True, exist_ok=True)
-            with NamedTemporaryFile(dir=self.root, suffix='.part', delete=False) as temporary:
+            with NamedTemporaryFile(
+                dir=self.root, suffix='.part', delete=False
+            ) as temporary:
                 temporary_path = Path(temporary.name)
                 size = 0
 
@@ -43,7 +48,7 @@ class PdfStorage:
                     if size > max_bytes:
                         raise PayloadTooLargeError(
                             'pdf_too_large',
-                            f'Размер PDF ограничен {max_bytes} байтами.'
+                            f'Размер PDF ограничен {max_bytes} байтами.',
                         )
 
                     temporary.write(chunk)
@@ -53,7 +58,9 @@ class PdfStorage:
             return key
         except OSError:
             logger.exception('Ошибка записи PDF в хранилище.')
-            raise ApplicationError('pdf_storage_error', 'Не удалось сохранить PDF.') from None
+            raise ApplicationError(
+                'pdf_storage_error', 'Не удалось сохранить PDF.'
+            ) from None
         finally:
             if temporary_path is not None:
                 self._unlink(temporary_path)
@@ -67,7 +74,6 @@ class PdfStorage:
         if os.name != 'nt':
             return path.open('rb')
 
-        # На Windows открытый файл может мешать удалению старой версии при замене.
         snapshot = TemporaryFile(mode='w+b')
         try:
             with path.open('rb') as source:
@@ -95,4 +101,6 @@ class PdfStorage:
         try:
             path.unlink(missing_ok=True)
         except OSError:
-            logger.warning('Не удалось удалить файл PDF из хранилища.', exc_info=True)
+            logger.warning(
+                'Не удалось удалить файл PDF из хранилища.', exc_info=True
+            )

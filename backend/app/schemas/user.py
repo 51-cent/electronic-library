@@ -3,10 +3,25 @@ from typing import Annotated
 from pydantic import EmailStr, Field, SecretStr, StringConstraints
 
 from app.enum.user import Role
-from app.schemas.common import InputSchema, Name, PositiveId, ReadSchema, UpdateSchema, UtcDatetime
+from app.schemas.common import (
+    InputSchema,
+    Name,
+    PositiveId,
+    ReadSchema,
+    UpdateSchema,
+    UtcDatetime,
+)
 
-
-Username = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=3, max_length=64, pattern=r'^[a-zA-Z0-9_]+$')]
+Username = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        min_length=3,
+        max_length=64,
+        pattern=r'^[a-zA-Z0-9_]+$',
+    ),
+]
 Email = Annotated[EmailStr, Field(max_length=254)]
 
 

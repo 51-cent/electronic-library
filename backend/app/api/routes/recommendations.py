@@ -10,11 +10,15 @@ from app.services.recommendations import RecommendationService
 router = APIRouter(prefix='/me', tags=['Рекомендации'])
 
 
-def get_recommendation_service(db: DatabaseSession) -> RecommendationService:
+async def get_recommendation_service(
+    db: DatabaseSession,
+) -> RecommendationService:
     return RecommendationService(db)
 
 
-RecommendationServiceDep = Annotated[RecommendationService, Depends(get_recommendation_service)]
+RecommendationServiceDep = Annotated[
+    RecommendationService, Depends(get_recommendation_service)
+]
 
 
 @router.get(
@@ -23,11 +27,11 @@ RecommendationServiceDep = Annotated[RecommendationService, Depends(get_recommen
     summary='Подобрать книги на основе прочитанного',
     responses={401: {'model': ErrorResponse}},
 )
-def get_recommendations(
+async def get_recommendations(
     principal: CurrentUser,
     service: RecommendationServiceDep,
     query: Annotated[RecommendationQuery, Query()],
     response: Response,
 ) -> list[RecommendationRead]:
     response.headers['Cache-Control'] = 'private, no-store'
-    return service.recommend(principal.user.id, query.limit)
+    return await service.recommend(principal.user.id, query.limit)

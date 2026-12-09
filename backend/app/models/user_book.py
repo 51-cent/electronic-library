@@ -24,16 +24,32 @@ class UserBook(TimestampMixin, Base):
             "(reading_status <> 'finished' AND finished_at IS NULL)",
             name='finished_at_matches_status',
         ),
-        Index('ix_user_books_user_id_reading_status', 'user_id', 'reading_status'),
+        Index(
+            'ix_user_books_user_id_reading_status', 'user_id', 'reading_status'
+        ),
         Index('ix_user_books_user_id_is_favorite', 'user_id', 'is_favorite'),
     )
 
-    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
-    book_id: Mapped[int] = mapped_column(ForeignKey('books.id', ondelete='CASCADE'), primary_key=True, index=True)
-    is_favorite: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey('users.id', ondelete='CASCADE'), primary_key=True
+    )
+    book_id: Mapped[int] = mapped_column(
+        ForeignKey('books.id', ondelete='CASCADE'),
+        primary_key=True,
+        index=True,
+    )
+    is_favorite: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )
     reading_status: Mapped[ReadingStatus] = mapped_column(
-        Enum(ReadingStatus, name='reading_status', values_callable=lambda values: [v.value for v in values], validate_strings=True),
-        default=ReadingStatus.planned, server_default=ReadingStatus.planned.value,
+        Enum(
+            ReadingStatus,
+            name='reading_status',
+            values_callable=lambda values: [v.value for v in values],
+            validate_strings=True,
+        ),
+        default=ReadingStatus.planned,
+        server_default=ReadingStatus.planned.value,
     )
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 

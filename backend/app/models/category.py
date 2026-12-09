@@ -19,5 +19,7 @@ class Category(Base):
     name: Mapped[str] = mapped_column(String(100), unique=True)
 
     books: Mapped[list[Book]] = relationship(
-        secondary=book_categories, back_populates='categories', passive_deletes=True,
+        secondary=book_categories,
+        back_populates='categories',
+        passive_deletes=True,
     )

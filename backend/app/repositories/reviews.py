@@ -1,14 +1,17 @@
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.models import Review
 
 
 class ReviewRepository:
-    def __init__(self, db: Session) -> None:
+    def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
-    def list(self, book_id: int, *, limit: int, offset: int) -> list[Review]:
+    async def list(
+        self, book_id: int, *, limit: int, offset: int
+    ) -> list[Review]:
         query = (
             select(Review)
             .where(Review.book_id == book_id)
@@ -18,28 +21,39 @@ class ReviewRepository:
             .offset(offset)
         )
 
-        return list(self.db.scalars(query).all())
+        return list((await self.db.scalars(query)).all())
 
-    def count(self, book_id: int) -> int:
-        query = select(func.count()).select_from(Review).where(Review.book_id == book_id)
+    async def count(self, book_id: int) -> int:
+        query = (
+            select(func.count())
+            .select_from(Review)
+            .where(Review.book_id == book_id)
+        )
 
-        return self.db.execute(query).scalar_one()
+        return (await self.db.execute(query)).scalar_one()
 
-    def get_for_update(self, review_id: int) -> Review | None:
+    async def get_for_update(self, review_id: int) -> Review | None:
+        """
+        Загрузка связи с автором отдельно от блокировки отзыва
+
+        :param review_id:
+        """
         query = (
             select(Review)
             .where(Review.id == review_id)
+            .options(selectinload(Review.user))
             .with_for_update()
             .execution_options(populate_existing=True)
         )
 
-        return self.db.scalar(query)
+        return await self.db.scalar(query)
 
-    def add(self, review: Review) -> Review:
+    async def add(self, review: Review) -> Review:
         self.db.add(review)
-        self.db.flush()
+        await self.db.flush()
+        await self.db.refresh(review, ['user'])
 
         return review
 
-    def delete(self, review: Review) -> None:
-        self.db.delete(review)
+    async def delete(self, review: Review) -> None:
+        await self.db.delete(review)

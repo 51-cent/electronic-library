@@ -15,7 +15,10 @@ if TYPE_CHECKING:
 class Author(Base):
     __tablename__ = 'authors'
     __table_args__ = (
-        CheckConstraint('birth_year IS NULL OR birth_year BETWEEN 1 AND 9999', name='birth_year_range'),
+        CheckConstraint(
+            'birth_year IS NULL OR birth_year BETWEEN 1 AND 9999',
+            name='birth_year_range',
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -24,5 +27,7 @@ class Author(Base):
     biography: Mapped[str | None] = mapped_column(Text)
 
     books: Mapped[list[Book]] = relationship(
-        secondary=book_authors, back_populates='authors', passive_deletes=True,
+        secondary=book_authors,
+        back_populates='authors',
+        passive_deletes=True,
     )

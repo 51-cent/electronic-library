@@ -6,10 +6,14 @@ from app.db.types import UTCDateTime, utc_now
 
 
 class CreatedAtMixin:
-    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime(), default=utc_now
+    )
 
 
 class TimestampMixin(CreatedAtMixin):
     updated_at: Mapped[datetime] = mapped_column(
-        UTCDateTime(), default=utc_now, onupdate=utc_now,
+        UTCDateTime(),
+        default=utc_now,
+        onupdate=utc_now,
     )

@@ -18,11 +18,17 @@ if TYPE_CHECKING:
 class AuthSession(CreatedAtMixin, Base):
     __tablename__ = 'auth_sessions'
     __table_args__ = (
-        CheckConstraint('expires_at > created_at', name='expiration_after_creation'),
+        CheckConstraint(
+            'expires_at > created_at', name='expiration_after_creation'
+        ),
     )
 
-    id: Mapped[UUID] = mapped_column(Uuid(native_uuid=False), primary_key=True, default=uuid4)
-    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    id: Mapped[UUID] = mapped_column(
+        Uuid(native_uuid=False), primary_key=True, default=uuid4
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey('users.id', ondelete='CASCADE'), index=True
+    )
     refresh_token_hash: Mapped[str] = mapped_column(CHAR(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime())

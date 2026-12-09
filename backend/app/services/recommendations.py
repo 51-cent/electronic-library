@@ -1,4 +1,5 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.repositories.books import BookRepository, BookWithRating
 from app.repositories.library import LibraryRepository
@@ -8,17 +9,20 @@ from app.services.recommendation_ranking import CatalogBook, rank_books
 
 
 class RecommendationService:
-    def __init__(self, db: Session) -> None:
+    def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.books = BookRepository(db)
         self.library = LibraryRepository(db)
 
-    def recommend(self, user_id: int, limit: int) -> list[RecommendationRead]:
-        with self.db.begin():
-            statuses = self.library.get_reading_statuses(user_id)
-            catalog = [self._catalog_book(record) for record in self.books.list_active_with_ratings()]
+    async def recommend(
+        self, user_id: int, limit: int
+    ) -> list[RecommendationRead]:
+        async with self.db.begin():
+            statuses = await self.library.get_reading_statuses(user_id)
+            records = await self.books.list_active_with_ratings()
+            catalog = [self._catalog_book(record) for record in records]
 
-        return rank_books(catalog, statuses, limit)
+        return await run_in_threadpool(rank_books, catalog, statuses, limit)
 
     @staticmethod
     def _catalog_book(record: BookWithRating) -> CatalogBook:

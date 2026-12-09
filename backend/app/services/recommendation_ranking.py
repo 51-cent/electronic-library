@@ -6,11 +6,30 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from app.enum.book import ReadingStatus
 from app.schemas.book import BookSummary
-from app.schemas.recommendations import RecommendationRead, RecommendationReason
+from app.schemas.recommendations import (
+    RecommendationRead,
+    RecommendationReason,
+)
 
 STOP_WORDS = [
-    'для', 'его', 'или', 'как', 'над', 'она', 'они', 'при', 'про', 'что', 'это', 'эта', 'эти',
-    'демо', 'демонстрационная', 'демонстрационный', 'книга', 'книги',
+    'для',
+    'его',
+    'или',
+    'как',
+    'над',
+    'она',
+    'они',
+    'при',
+    'про',
+    'что',
+    'это',
+    'эта',
+    'эти',
+    'демо',
+    'демонстрационная',
+    'демонстрационный',
+    'книга',
+    'книги',
 ]
 
 
@@ -24,7 +43,7 @@ class CatalogBook:
 
 
 def rank_books(
-        catalog: list[CatalogBook], statuses: dict[int, ReadingStatus], limit: int
+    catalog: list[CatalogBook], statuses: dict[int, ReadingStatus], limit: int
 ) -> list[RecommendationRead]:
     finished_rows = []
     candidate_rows = []
@@ -38,10 +57,14 @@ def rank_books(
             candidate_rows.append(row)
 
     scores = _similarities(catalog, finished_rows, candidate_rows)
-    matching_rows = sorted(scores, key=lambda row: (-scores[row], catalog[row].book.id))
+    matching_rows = sorted(
+        scores, key=lambda row: (-scores[row], catalog[row].book.id)
+    )
     selected = matching_rows[:limit]
 
-    result = [_item(catalog[row], 'similar_to_read', scores[row]) for row in selected]
+    result = [
+        _item(catalog[row], 'similar_to_read', scores[row]) for row in selected
+    ]
 
     remaining = limit - len(result)
     if remaining == 0:
@@ -50,7 +73,11 @@ def rank_books(
     fallback = [catalog[row] for row in candidate_rows if row not in scores]
     popular = sorted(
         (entry for entry in fallback if entry.ratings_count > 0),
-        key=lambda entry: (entry.ratings_count, entry.average_rating or 0, entry.book.id),
+        key=lambda entry: (
+            entry.ratings_count,
+            entry.average_rating or 0,
+            entry.book.id,
+        ),
         reverse=True,
     )
     result.extend(_item(entry, 'popular') for entry in popular[:remaining])
@@ -68,7 +95,9 @@ def rank_books(
 
 
 def _similarities(
-        catalog: list[CatalogBook], finished_rows: list[int], candidate_rows: list[int]
+    catalog: list[CatalogBook],
+    finished_rows: list[int],
+    candidate_rows: list[int],
 ) -> dict[int, float]:
     if not finished_rows or not candidate_rows:
         return {}
@@ -89,7 +118,11 @@ def _similarities(
     }
 
 
-def _item(entry: CatalogBook, reason: RecommendationReason, similarity: float | None = None) -> RecommendationRead:
+def _item(
+    entry: CatalogBook,
+    reason: RecommendationReason,
+    similarity: float | None = None,
+) -> RecommendationRead:
     return RecommendationRead(
         book=entry.book,
         reason_type=reason,

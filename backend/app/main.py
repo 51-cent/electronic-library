@@ -13,8 +13,10 @@ from app.db.session import get_engine
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-    yield
-    get_engine().dispose()
+    try:
+        yield
+    finally:
+        await get_engine().dispose()
 
 
 settings = get_settings()
@@ -29,7 +31,10 @@ app.include_router(api_router, prefix="/api/v1")
 
 
 @app.exception_handler(ApplicationError)
-def application_error_handler(_request: Request, error: ApplicationError) -> JSONResponse:
+async def application_error_handler(
+    _request: Request,
+    error: ApplicationError,
+) -> JSONResponse:
     return JSONResponse(
         status_code=error.status_code,
         content={'detail': {'code': error.code, 'message': error.message}},
@@ -38,6 +43,16 @@ def application_error_handler(_request: Request, error: ApplicationError) -> JSO
 
 
 @app.exception_handler(RequestValidationError)
-def request_validation_error_handler(_request: Request, error: RequestValidationError) -> JSONResponse:
-    details = [{key: item[key] for key in ('type', 'loc', 'msg')} for item in error.errors()]
-    return JSONResponse(status_code=422, content={'detail': details}, headers={'Cache-Control': 'no-store'})
+async def request_validation_error_handler(
+    _request: Request,
+    error: RequestValidationError,
+) -> JSONResponse:
+    details = [
+        {key: item[key] for key in ('type', 'loc', 'msg')}
+        for item in error.errors()
+    ]
+    return JSONResponse(
+        status_code=422,
+        content={'detail': details},
+        headers={'Cache-Control': 'no-store'},
+    )

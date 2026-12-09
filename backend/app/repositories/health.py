@@ -1,6 +1,6 @@
 from sqlalchemy import text
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
-def ping_database(db: Session) -> None:
-    db.execute(text("SELECT 1")).scalar_one()
+async def ping_database(db: AsyncSession) -> None:
+    (await db.execute(text("SELECT 1"))).scalar_one()

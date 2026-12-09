@@ -1,18 +1,31 @@
+import hmac
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-import hmac
 from uuid import UUID, uuid4
 
 import jwt
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import Settings
-from app.core.exceptions import AuthenticationError, ConflictError, ForbiddenError
+from app.core.exceptions import (
+    AuthenticationError,
+    ConflictError,
+    ForbiddenError,
+)
 from app.core.security import (
-    create_access_token, create_csrf_token, create_refresh_token, decode_access_token,
-    dummy_password_hash, hash_password, hash_refresh_token, valid_refresh_token, verify_csrf_token, verify_password,
+    create_access_token,
+    create_csrf_token,
+    create_refresh_token,
+    decode_access_token,
+    dummy_password_hash,
+    hash_password,
+    hash_refresh_token,
+    valid_refresh_token,
+    verify_csrf_token,
+    verify_password,
 )
 from app.db.types import utc_now
 from app.enum.user import Role
@@ -45,24 +58,30 @@ class IssuedTokens:
 
 
 class AuthService:
-    def __init__(self, db: Session, settings: Settings) -> None:
+    def __init__(self, db: AsyncSession, settings: Settings) -> None:
         self.db = db
         self.settings = settings
         self.users = UserRepository(db)
         self.sessions = AuthSessionRepository(db)
 
-    def register(self, data: UserCreate) -> UserRead:
+    async def register(self, data: UserCreate) -> UserRead:
         try:
-            with self.db.begin():
-                if self.users.get_by_username(data.username) is not None:
+            async with self.db.begin():
+                if await self.users.get_by_username(data.username) is not None:
                     raise self._username_conflict()
 
-                user = self.users.add(User(
-                    **data.model_dump(),
-                    password=hash_password(data.password.get_secret_value()),
-                    role=Role.user,
-                    is_active=True,
-                ))
+                password_hash = await run_in_threadpool(
+                    hash_password,
+                    data.password.get_secret_value(),
+                )
+                user = await self.users.add(
+                    User(
+                        **data.model_dump(),
+                        password=password_hash,
+                        role=Role.user,
+                        is_active=True,
+                    )
+                )
 
                 result = UserRead.model_validate(user)
 
@@ -73,20 +92,28 @@ class AuthService:
 
             raise
 
-    def login(self, username: str, password: str) -> IssuedTokens:
-        fallback_hash = dummy_password_hash()
+    async def login(self, username: str, password: str) -> IssuedTokens:
+        fallback_hash = await run_in_threadpool(dummy_password_hash)
 
         try:
             data = LoginInput(username=username, password=password)
         except ValidationError:
-            verify_password('invalid-login-input', fallback_hash)
+            await run_in_threadpool(
+                verify_password,
+                'invalid-login-input',
+                fallback_hash,
+            )
 
             raise self._invalid_credentials() from None
 
-        with self.db.begin():
-            user = self.users.get_by_username(data.username, for_update=True)
+        async with self.db.begin():
+            user = await self.users.get_by_username(
+                data.username,
+                for_update=True,
+            )
 
-            password_valid = verify_password(
+            password_valid = await run_in_threadpool(
+                verify_password,
                 data.password.get_secret_value(),
                 user.password if user is not None else fallback_hash,
             )
@@ -96,96 +123,130 @@ class AuthService:
 
             now = utc_now()
             refresh = create_refresh_token()
-            session = self.sessions.add(AuthSession(
-                id=uuid4(),
-                user_id=user.id,
-                refresh_token_hash=hash_refresh_token(refresh),
-                created_at=now,
-                expires_at=now + timedelta(days=self.settings.refresh_token_days),
-            ))
+            session = await self.sessions.add(
+                AuthSession(
+                    id=uuid4(),
+                    user_id=user.id,
+                    refresh_token_hash=hash_refresh_token(refresh),
+                    created_at=now,
+                    expires_at=now
+                    + timedelta(days=self.settings.refresh_token_days),
+                )
+            )
 
             result = self._issue_tokens(user, session, refresh)
 
         return result
 
-    def authenticate_access(self, token: str | None) -> AuthenticatedUser:
+    async def authenticate_access(
+        self, token: str | None
+    ) -> AuthenticatedUser:
         if not token:
-            raise AuthenticationError('authentication_required', 'Требуется вход в систему.')
+            raise AuthenticationError(
+                'authentication_required', 'Требуется вход в систему.'
+            )
 
         try:
-            claims = decode_access_token(token, self.settings.jwt_secret_key.get_secret_value())
+            claims = decode_access_token(
+                token, self.settings.jwt_secret_key.get_secret_value()
+            )
         except jwt.InvalidTokenError:
             raise self._invalid_session() from None
 
-        with self.db.begin():
-            user = self.users.get_by_id(claims.user_id)
-            session = self.sessions.get_by_id(claims.session_id)
+        async with self.db.begin():
+            user = await self.users.get_by_id(claims.user_id)
+            session = await self.sessions.get_by_id(claims.session_id)
             user, session = self._require_live_session(user, session)
 
-            result = AuthenticatedUser(user=UserRead.model_validate(user), session_id=session.id)
+            result = AuthenticatedUser(
+                user=UserRead.model_validate(user), session_id=session.id
+            )
 
         return result
 
-    def refresh(self, credentials: RefreshCredentials) -> IssuedTokens:
-        with self.db.begin():
-            user, session = self._lock_refresh_session(credentials)
+    async def refresh(self, credentials: RefreshCredentials) -> IssuedTokens:
+        async with self.db.begin():
+            user, session = await self._lock_refresh_session(credentials)
 
             refresh = create_refresh_token()
             session.refresh_token_hash = hash_refresh_token(refresh)
 
-            self.db.flush()
+            await self.db.flush()
 
             result = self._issue_tokens(user, session, refresh)
 
         return result
 
-    def logout(self, credentials: RefreshCredentials) -> None:
-        with self.db.begin():
-            _user, session = self._lock_refresh_session(credentials)
+    async def logout(self, credentials: RefreshCredentials) -> None:
+        async with self.db.begin():
+            _user, session = await self._lock_refresh_session(credentials)
             session.revoked_at = utc_now()
 
-            self.db.flush()
+            await self.db.flush()
 
-    def change_password(self, principal: AuthenticatedUser, data: PasswordChange) -> None:
-        with self.db.begin():
-            user = self.users.get_by_id(principal.user.id, for_update=True)
-            session = self.sessions.get_by_id(principal.session_id, for_update=True)
+    async def change_password(
+        self, principal: AuthenticatedUser, data: PasswordChange
+    ) -> None:
+        async with self.db.begin():
+            user = await self.users.get_by_id(
+                principal.user.id, for_update=True
+            )
+            session = await self.sessions.get_by_id(
+                principal.session_id, for_update=True
+            )
 
             user, session = self._require_live_session(user, session)
 
-            if not verify_password(data.old_password.get_secret_value(), user.password):
-                raise AuthenticationError('invalid_current_password', 'Текущий пароль неверен.')
+            password_valid = await run_in_threadpool(
+                verify_password,
+                data.old_password.get_secret_value(),
+                user.password,
+            )
+            if not password_valid:
+                raise AuthenticationError(
+                    'invalid_current_password',
+                    'Текущий пароль неверен.',
+                )
 
-            user.password = hash_password(data.new_password.get_secret_value())
+            user.password = await run_in_threadpool(
+                hash_password,
+                data.new_password.get_secret_value(),
+            )
 
-            self.sessions.revoke_all(user.id, utc_now())
-            self.db.flush()
+            await self.sessions.revoke_all(user.id, utc_now())
+            await self.db.flush()
 
-    def _lock_refresh_session(self, credentials: RefreshCredentials) -> tuple[User, AuthSession]:
+    async def _lock_refresh_session(
+        self, credentials: RefreshCredentials
+    ) -> tuple[User, AuthSession]:
         if not valid_refresh_token(credentials.refresh_token):
             raise self._invalid_session()
 
         token_hash = hash_refresh_token(credentials.refresh_token)
-        candidate = self.sessions.get_by_refresh_hash(token_hash)
+        candidate = await self.sessions.get_by_refresh_hash(token_hash)
 
         if candidate is None:
             raise self._invalid_session()
 
-        user = self.users.get_by_id(candidate.user_id, for_update=True)
-        session = self.sessions.get_by_id(candidate.id, for_update=True)
+        user = await self.users.get_by_id(candidate.user_id, for_update=True)
+        session = await self.sessions.get_by_id(candidate.id, for_update=True)
         user, session = self._require_live_session(user, session)
 
         if not hmac.compare_digest(session.refresh_token_hash, token_hash):
             raise self._invalid_session()
         if not verify_csrf_token(
-                session.id, credentials.csrf_cookie, credentials.csrf_header,
-                self.settings.jwt_secret_key.get_secret_value(),
+            session.id,
+            credentials.csrf_cookie,
+            credentials.csrf_header,
+            self.settings.jwt_secret_key.get_secret_value(),
         ):
             raise ForbiddenError('csrf_invalid', 'Проверка CSRF не пройдена.')
 
         return user, session
 
-    def _issue_tokens(self, user: User, session: AuthSession, refresh: str) -> IssuedTokens:
+    def _issue_tokens(
+        self, user: User, session: AuthSession, refresh: str
+    ) -> IssuedTokens:
         now = utc_now()
         expires = min(
             int(now.timestamp()) + self.settings.access_token_minutes * 60,
@@ -197,20 +258,33 @@ class AuthService:
 
         secret_key = self.settings.jwt_secret_key.get_secret_value()
         access = create_access_token(
-            user.id, session.id, secret_key, now, datetime.fromtimestamp(expires, UTC)
+            user.id,
+            session.id,
+            secret_key,
+            now,
+            datetime.fromtimestamp(expires, UTC),
         )
 
         return IssuedTokens(
-            token=TokenRead(access_token=access, expires_in=expires - int(now.timestamp())),
-            refresh_token=refresh, csrf_token=create_csrf_token(session.id, secret_key),
-            refresh_expires_at=session.expires_at
+            token=TokenRead(
+                access_token=access, expires_in=expires - int(now.timestamp())
+            ),
+            refresh_token=refresh,
+            csrf_token=create_csrf_token(session.id, secret_key),
+            refresh_expires_at=session.expires_at,
         )
 
     @staticmethod
-    def _require_live_session(user: User | None, session: AuthSession | None) -> tuple[User, AuthSession]:
+    def _require_live_session(
+        user: User | None, session: AuthSession | None
+    ) -> tuple[User, AuthSession]:
         if (
-                user is None or not user.is_active or session is None or session.user_id != user.id
-                or session.revoked_at is not None or session.expires_at <= utc_now()
+            user is None
+            or not user.is_active
+            or session is None
+            or session.user_id != user.id
+            or session.revoked_at is not None
+            or session.expires_at <= utc_now()
         ):
             raise AuthService._invalid_session()
 
@@ -218,12 +292,19 @@ class AuthService:
 
     @staticmethod
     def _invalid_session() -> AuthenticationError:
-        return AuthenticationError('invalid_session', 'Токен или сессия недействительны. Войдите заново.')
+        return AuthenticationError(
+            'invalid_session',
+            'Токен или сессия недействительны. Войдите заново.',
+        )
 
     @staticmethod
     def _invalid_credentials() -> AuthenticationError:
-        return AuthenticationError('invalid_credentials', 'Неверный логин или пароль.')
+        return AuthenticationError(
+            'invalid_credentials', 'Неверный логин или пароль.'
+        )
 
     @staticmethod
     def _username_conflict() -> ConflictError:
-        return ConflictError('username_conflict', 'Пользователь с таким логином уже существует.')
+        return ConflictError(
+            'username_conflict', 'Пользователь с таким логином уже существует.'
+        )

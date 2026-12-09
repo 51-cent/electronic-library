@@ -25,17 +25,31 @@ class User(CreatedAtMixin, Base):
     password: Mapped[str] = mapped_column(String(255))
     email: Mapped[str] = mapped_column(String(254))
     role: Mapped[Role] = mapped_column(
-        Enum(Role, name='user_role', values_callable=lambda values: [v.value for v in values], validate_strings=True),
-        default=Role.user, server_default=Role.user.value,
+        Enum(
+            Role,
+            name='user_role',
+            values_callable=lambda values: [v.value for v in values],
+            validate_strings=True,
+        ),
+        default=Role.user,
+        server_default=Role.user.value,
     )
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    is_active: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=true()
+    )
 
     sessions: Mapped[list[AuthSession]] = relationship(
-        back_populates='user', cascade='all, delete-orphan', passive_deletes=True,
+        back_populates='user',
+        cascade='all, delete-orphan',
+        passive_deletes=True,
     )
     library: Mapped[list[UserBook]] = relationship(
-        back_populates='user', cascade='all, delete-orphan', passive_deletes=True,
+        back_populates='user',
+        cascade='all, delete-orphan',
+        passive_deletes=True,
     )
     reviews: Mapped[list[Review]] = relationship(
-        back_populates='user', cascade='all, delete-orphan', passive_deletes=True,
+        back_populates='user',
+        cascade='all, delete-orphan',
+        passive_deletes=True,
     )
