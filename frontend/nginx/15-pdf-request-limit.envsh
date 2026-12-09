@@ -1,0 +1,5 @@
+#!/bin/sh
+
+# FastAPI проверяет размер PDF, прокси оставляет запас под заголовки multipart.
+PDF_REQUEST_MAX_BYTES="$(expr "${PDF_MAX_BYTES:-20971520}" + 1048576)"
+export PDF_REQUEST_MAX_BYTES

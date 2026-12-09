@@ -1,6 +1,6 @@
 import { Alert, Button, Collapse, Form, Input, InputNumber, Select, Typography } from 'antd'
 import { useQuery } from '@tanstack/react-query'
-import { getAuthors, getCategories } from './api'
+import { authorsKey, categoriesKey, getAuthors, getCategories } from './api';
 import { dateValue } from './searchParams'
 import type { CatalogFilters as Filters } from './searchParams'
 
@@ -22,11 +22,11 @@ interface CatalogFiltersProps {
 export function CatalogFilters({ filters, onApply, onReset }: CatalogFiltersProps) {
     const [form] = Form.useForm<Filters>()
     const authors = useQuery({
-        queryKey: ['authors', 'directory'],
+        queryKey: authorsKey,
         queryFn: ({ signal }) => getAuthors(signal),
     })
     const categories = useQuery({
-        queryKey: ['categories', 'directory'],
+        queryKey: categoriesKey,
         queryFn: ({ signal }) => getCategories(signal),
     })
     const duplicateNames = new Set<string>()

@@ -20,6 +20,9 @@ export function Layout() {
                         <>
                             <NavLink to="/library" className="site-header__link">Мои книги</NavLink>
                             <NavLink to="/recommendations" className="site-header__link">Рекомендации</NavLink>
+                            {state.user.role === 'admin' && (
+                                <NavLink to="/admin" className="site-header__link">Управление</NavLink>
+                            )}
                             <NavLink to="/profile" className="site-header__link">Профиль</NavLink>
                         </>
                     )}

@@ -3,6 +3,7 @@ import { Descriptions, Result, Skeleton, Tag, Typography } from 'antd'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { RequestError } from '../../components/RequestError'
+import { useAuth } from '../../features/auth/AuthProvider';
 import { BookCover } from '../../features/catalog/BookCover'
 import { BookRating } from '../../features/catalog/BookRating'
 import { bookDetailsKey, getBook } from '../../features/catalog/api';
@@ -16,6 +17,7 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeZ
 
 function BookDetails({ book }: { book: Book }) {
     const { state } = useLocation();
+    const { state: auth } = useAuth();
 
     return (
         <article className="book-detail">
@@ -53,6 +55,9 @@ function BookDetails({ book }: { book: Book }) {
                     </Link>
                 )}
                 <LibraryBookActions book={book} />
+                {auth.status === 'authenticated' && auth.user.role === 'admin' && (
+                    <Link to={`/admin/books/${book.id}/edit`} className="admin-page__link">Редактировать книгу</Link>
+                )}
                 <section aria-labelledby="book-description-heading">
                     <Typography.Title level={2} id="book-description-heading" className="book-detail__subtitle">
                         О книге

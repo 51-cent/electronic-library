@@ -1,0 +1,36 @@
+upstream library_api {
+    zone library_api 64k;
+    resolver 127.0.0.11 valid=5s ipv6=off;
+    server api:8000 resolve;
+}
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    gzip on;
+    gzip_types text/css application/javascript;
+
+    location ~ ^/(?:api(?:/|$)|docs(?:/|$)|redoc(?:/|$)|openapi\.json$) {
+        client_max_body_size ${PDF_REQUEST_MAX_BYTES};
+        proxy_pass http://library_api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}

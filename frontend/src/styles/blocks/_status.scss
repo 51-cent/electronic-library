@@ -1,0 +1,14 @@
+.status-page {
+    display: grid;
+    gap: var(--space-6);
+    max-width: var(--profile-page-width);
+    margin-inline: auto;
+
+    &__title.ant-typography {
+        margin: 0;
+        color: var(--accent);
+        font-family: var(--font-display);
+        font-size: var(--font-size-hero);
+        font-weight: 400;
+    }
+}

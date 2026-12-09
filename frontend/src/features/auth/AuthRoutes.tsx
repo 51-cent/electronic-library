@@ -26,7 +26,8 @@ export function GuestRoutes() {
     const { state } = useAuth()
     const { state: navigationState } = useLocation()
     const { returnTo } = navigationState ?? {}
-    const destination = typeof returnTo === 'string' && /^\/(?:library|recommendations|(?:books|reader)\/[0-9]+)\/?(?:[?#]|$)/.test(returnTo)
+    const returnPath = /^\/(?:library|recommendations|(?:books|reader)\/[0-9]+|admin(?:\/(?:authors|categories|books(?:\/(?:new|[0-9]+\/edit))?))?)\/?(?:[?#]|$)/;
+    const destination = typeof returnTo === 'string' && returnPath.test(returnTo)
         ? returnTo
         : '/profile';
 

@@ -1,0 +1,79 @@
+name: electronic-library-production
+
+services:
+  db:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:? MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:? MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:? MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:? MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP --host=127.0.0.1 --user="$${MYSQL_USER}" "$${MYSQL_DATABASE}" --execute="SELECT 1" --silent >/dev/null 2>&1'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-Электронная библиотека}
+      APP_ENV: ${APP_ENV:-development}
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:? MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:? MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:? MYSQL_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:? JWT_SECRET_KEY}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_ALLOWED_ORIGINS: '${WEB_AUTH_ALLOWED_ORIGINS:-["http://127.0.0.1:${WEB_PORT:-8080}","http://localhost:${WEB_PORT:-8080}"]}'
+      MEDIA_ROOT: /app/media
+      PDF_MAX_BYTES: ${PDF_MAX_BYTES:-20971520}
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5).read()"]
+      interval: 5s
+      timeout: 7s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    environment:
+      PDF_MAX_BYTES: ${PDF_MAX_BYTES:-20971520}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/v1/health"]
+      interval: 5s
+      timeout: 7s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  db_data:
+  media:
