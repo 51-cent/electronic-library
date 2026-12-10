@@ -30,9 +30,7 @@ class UTCDateTime(TypeDecorator[datetime]):
             return None
 
         if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError(
-                "Временная отметка должна содержать часовой пояс"
-            )
+            raise ValueError("Временная отметка должна содержать часовой пояс")
 
         return value.astimezone(UTC).replace(tzinfo=None)
 

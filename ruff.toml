@@ -1,0 +1,14 @@
+line-length = 79
+target-version = "py315"
+
+[lint]
+select = ["E", "F", "I", "W"]
+
+[lint.isort]
+known-first-party = ["app", "tests"]
+
+[lint.pycodestyle]
+max-doc-length = 72
+
+[format]
+quote-style = "preserve"

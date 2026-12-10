@@ -110,12 +110,7 @@ def hash_refresh_token(token: str) -> str:
 
 
 def _csrf_signature(session_id: UUID, nonce: str, secret_key: str) -> str:
-    """
-    Получение отдельного ключа HMAC предназначенного для подписи CSRF-токенов
-    :param session_id:
-    :param nonce:
-    :param secret_key:
-    """
+    """Подписывает данные CSRF-токена отдельным ключом HMAC."""
     key = hmac.digest(
         secret_key.encode('utf-8'), b'library:csrf-key:v1', 'sha256'
     )
